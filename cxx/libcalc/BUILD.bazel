@@ -1,0 +1,32 @@
+"""Native Bazel C++ library; CMake is intentionally not part of the graph."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "clang_format_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+clang_format_test()
+
+filegroup(
+    name = "binding_srcs",
+    srcs = ["src/libcalc/_libcalc.py.cc"],
+)
+
+cc_library(
+    name = "libcalc",
+    hdrs = glob(
+        ["src/libcalc/**/*.hpp"],
+        exclude = ["src/libcalc/math/_math.py.hpp"],
+    ),
+    copts = [
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+    ],
+    includes = ["src"],
+    deps = ["@eigen"],
+)

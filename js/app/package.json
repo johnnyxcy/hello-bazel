@@ -1,0 +1,13 @@
+{
+  "name": "@hello-bazel/app",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hello-bazel/hello": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.1.7"
+  }
+}

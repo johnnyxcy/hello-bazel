@@ -1,0 +1,33 @@
+"""Hermetic tools used to assemble typed pybind11 extensions."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "pyright_test", "ruff_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+py_library(
+    name = "stubgen_lib",
+    srcs = ["stubgen.py"],
+    deps = ["@pypi//pybind11_stubgen"],
+)
+
+py_binary(
+    name = "stubgen",
+    srcs = ["stubgen.py"],
+    dep_group = "build",
+    main = "stubgen.py",
+    deps = ["@pypi//pybind11_stubgen"],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [":stubgen_lib"],
+)
+
+pyright_test(
+    name = "pyright",
+    srcs = [":stubgen_lib"],
+)

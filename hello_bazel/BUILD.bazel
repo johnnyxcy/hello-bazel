@@ -1,0 +1,87 @@
+"""Representative root Python package with native and frontend artifacts."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library")
+load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "clang_tidy_test", "pyright_test", "ruff_test")
+load("//tools/pybind:defs.bzl", "pybind_extension_with_stub")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+# Native extensions and their generated stubs use the final Python import path.
+pybind_extension_with_stub(
+    name = "_libcxx/_libcalc",
+    srcs = ["//cxx/libcalc:binding_srcs"],
+    copts = ["-std=c++20"],
+    visibility = [
+        "//release:__pkg__",
+        "//tools/ide:__pkg__",
+    ],
+    deps = ["//cxx/libcalc"],
+)
+
+# Vite's tree artifact is declared at its final package-data path.
+copy_to_directory(
+    name = "_distjs",
+    srcs = ["//js/app:build"],
+    root_paths = ["js/app/.dist"],
+    visibility = ["//release:__pkg__"],
+)
+
+py_library(
+    name = "hello_bazel",
+    srcs = glob(
+        ["**/*.py"],
+        exclude = [
+            "__tests__/**",
+            "main.py",
+        ],
+    ) + [":_libcxx/_libcalc.pyi"],
+    data = [
+        ":_distjs",
+        ":_libcxx/_libcalc",
+    ],
+    deps = [
+        "@pypi//numpy",
+        "@pypi//pydantic",
+    ],
+)
+
+py_library(
+    name = "main_sources",
+    srcs = ["main.py"],
+    deps = [":hello_bazel"],
+)
+
+py_binary(
+    name = "hello",
+    srcs = ["main.py"],
+    main = "main.py",
+    deps = [":hello_bazel"],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [
+        ":hello_bazel",
+        ":main_sources",
+    ],
+)
+
+pyright_test(
+    name = "pyright",
+    srcs = [
+        ":hello_bazel",
+        ":main_sources",
+    ],
+)
+
+clang_tidy_test(
+    name = "clang_tidy",
+    srcs = select({
+        "@platforms//os:windows": [":_libcxx/_libcalc.pyd"],
+        "//conditions:default": [":_libcxx/_libcalc.so"],
+    }),
+)

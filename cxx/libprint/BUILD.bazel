@@ -1,0 +1,21 @@
+load("@pybind11_bazel//:build_defs.bzl", "pybind_extension")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "clang_format_test", "clang_tidy_test")
+
+buildifier_test()
+
+clang_format_test()
+
+pybind_extension(
+    name = "_libprint",
+    srcs = ["src/libprint/_libprint.py.cc"],
+    copts = ["-std=c++20"],
+)
+
+clang_tidy_test(
+    name = "clang_tidy",
+    srcs = select({
+        "@platforms//os:windows": [":_libprint.pyd"],
+        "//conditions:default": [":_libprint.so"],
+    }),
+)

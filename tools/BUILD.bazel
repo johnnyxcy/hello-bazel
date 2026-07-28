@@ -1,0 +1,3 @@
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+
+buildifier_test()

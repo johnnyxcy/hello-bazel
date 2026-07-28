@@ -1,0 +1,13 @@
+load("@aspect_rules_py//py:defs.bzl", "py_binary")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+
+buildifier_test()
+
+# Kept as a direct native-extension smoke example. The packaged integration is
+# exercised by //hello_bazel.
+py_binary(
+    name = "simple",
+    srcs = ["simple.py"],
+    main = "simple.py",
+    deps = ["//hello_bazel"],
+)

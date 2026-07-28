@@ -1,0 +1,75 @@
+"""First-party clang compilation-database tooling."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library", "py_pytest_test")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "pyright_test", "ruff_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+py_library(
+    name = "lib",
+    srcs = ["compile_commands.py"],
+    imports = ["."],
+)
+
+py_library(
+    name = "refresh_sources",
+    srcs = ["refresh.py"],
+    deps = [":lib"],
+)
+
+py_library(
+    name = "test_sources",
+    testonly = True,
+    srcs = ["compile_commands_test.py"],
+    deps = [
+        ":lib",
+        "@pypi//pytest",
+    ],
+)
+
+py_binary(
+    name = "refresh",
+    srcs = ["refresh.py"],
+    args = [
+        "--clangd=bazel-bin/$(rootpath //tools/clang:clangd)",
+        "--driver=bazel-bin/$(rootpath //tools/clang:clang_driver)",
+        "--target=//cxx/...",
+        "--target=//hello_bazel:_libcxx/_libcalc",
+    ],
+    data = [
+        "//tools/clang:clang_driver",
+        "//tools/clang:clangd",
+    ],
+    main = "refresh.py",
+    deps = [":lib"],
+)
+
+py_pytest_test(
+    name = "tests",
+    srcs = ["compile_commands_test.py"],
+    deps = [
+        ":lib",
+        "@pypi//pytest",
+    ],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [
+        ":lib",
+        ":refresh_sources",
+        ":test_sources",
+    ],
+)
+
+pyright_test(
+    name = "pyright",
+    srcs = [
+        ":lib",
+        ":refresh_sources",
+        ":test_sources",
+    ],
+)

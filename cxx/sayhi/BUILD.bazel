@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "clang_format_test", "clang_tidy_test")
+
+buildifier_test()
+
+clang_format_test()
+
+cc_library(
+    name = "sayhi_lib",
+    srcs = ["src/sayhi/hello.cc"],
+    hdrs = ["include/sayhi/hello.h"],
+    includes = ["include"],
+)
+
+cc_binary(
+    name = "sayhi",
+    srcs = ["src/sayhi/main.cc"],
+    deps = [":sayhi_lib"],
+)
+
+clang_tidy_test(
+    name = "clang_tidy",
+    srcs = [
+        ":sayhi",
+        ":sayhi_lib",
+    ],
+)

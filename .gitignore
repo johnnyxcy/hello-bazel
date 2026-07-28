@@ -1,21 +1,22 @@
-# bazel build output
-bazel-*
-external
+# Bazel output symlinks and developer-local configuration.
+/bazel-*
+/bazelrc/user.bazelrc
+/compile_commands.json
 
-# temporary files
-**/.tmp
-**/.temp
-**/temp
-**/tmp
+# IDE materializations. Bazel actions never read these.
+/.bazel-ide
+/.bazel-venv
+/.venv
+/**/node_modules
 
-.cache/**
-__pycache__
+# Language caches and generated local outputs.
+/.cache
+/.pytest_cache
+/.ruff_cache
+/**/__pycache__
+/**/.dist
+/**/dist
+*.pyc
 
-.venv
-*.venv
-compile_commands.json
-
-node_modules
-
-bootstrap.bazelrc
-
+# Platform/editor noise.
+.DS_Store

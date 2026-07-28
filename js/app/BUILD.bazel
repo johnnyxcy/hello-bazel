@@ -1,0 +1,69 @@
+load("@aspect_rules_js//js:defs.bzl", "js_run_devserver")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//js/app:vite/package_json.bzl", vite_bin = "bin")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/typescript:defs.bzl", "ts_typecheck")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+npm_link_all_packages(name = "node_modules")
+
+filegroup(
+    name = "src",
+    srcs = [
+        "index.html",
+        "src/main.ts",
+    ],
+)
+
+ts_typecheck(
+    name = "typecheck",
+    srcs = [
+        "src/main.ts",
+        "vite.config.ts",
+    ],
+    tsconfig = "tsconfig.json",
+    deps = [
+        ":node_modules/@hello-bazel/hello",
+        ":node_modules/vite",
+        "//:node_modules/@types/node",
+    ],
+)
+
+vite_bin.vite_binary(
+    name = "vite",
+    chdir = package_name(),
+    data = [
+        "vite.config.ts",
+        ":node_modules/@hello-bazel/hello",
+        ":node_modules/vite",
+        ":src",
+    ],
+)
+
+js_run_devserver(
+    name = "dev",
+    data = [
+        "vite.config.ts",
+        ":node_modules/@hello-bazel/hello",
+        ":node_modules/vite",
+        ":src",
+    ],
+    tags = ["ibazel_notify_changes"],
+    tool = ":vite",
+)
+
+vite_bin.vite(
+    name = "build",
+    srcs = [":src"],
+    chdir = package_name(),
+    data = [
+        "vite.config.ts",
+        ":node_modules/@hello-bazel/hello",
+        ":node_modules/vite",
+    ],
+    fixed_args = ["build"],
+    out_dirs = [".dist"],
+)

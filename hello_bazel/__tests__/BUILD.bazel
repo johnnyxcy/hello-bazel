@@ -1,0 +1,40 @@
+"""Tests for the representative root Python package."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_library", "py_pytest_test")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "pyright_test", "ruff_test")
+
+_TEST_SRCS = glob(["**/test_*.py"])
+
+buildifier_test()
+
+py_library(
+    name = "test_sources",
+    testonly = True,
+    srcs = _TEST_SRCS,
+    deps = [
+        "//hello_bazel",
+        "@pypi//numpy",
+        "@pypi//pytest",
+    ],
+)
+
+py_pytest_test(
+    name = "tests",
+    srcs = _TEST_SRCS,
+    deps = [
+        "//hello_bazel",
+        "@pypi//numpy",
+        "@pypi//pytest",
+    ],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [":test_sources"],
+)
+
+pyright_test(
+    name = "pyright",
+    srcs = [":test_sources"],
+)

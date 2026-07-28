@@ -1,7 +1,0 @@
-"""Python Binary"""
-
-alias(
-    name = "ruff",
-    actual = "@pypi_ruff//:ruff.bin.copy",
-    visibility = ["//visibility:public"],
-)

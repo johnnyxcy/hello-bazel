@@ -1,0 +1,10 @@
+# Copy this file to bazelrc/user.bazelrc and fill in values for your provider.
+# Never commit an API key.
+#
+# build --remote_cache=grpcs://remote.buildbuddy.io
+# build --remote_header=x-buildbuddy-api-key=REPLACE_ME
+# build --remote_timeout=60
+# build --remote_download_minimal
+#
+# test --remote_cache=grpcs://remote.buildbuddy.io
+# test --remote_header=x-buildbuddy-api-key=REPLACE_ME

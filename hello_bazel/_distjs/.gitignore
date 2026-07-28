@@ -1,0 +1,3 @@
+# Bazel materializes the frontend tree in bazel-bin and package runfiles.
+*
+!.gitignore

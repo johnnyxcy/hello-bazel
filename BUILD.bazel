@@ -1,40 +1,65 @@
-# load("@aspect_rules_py//py:defs.bzl", "py_venv")
-load("@hedron_compile_commands//:refresh_compile_commands.bzl", "refresh_compile_commands")
+"""Workspace-level developer experience and aggregate targets."""
+
+load("@aspect_rules_lint//format:defs.bzl", "format_multirun")
+load("@aspect_rules_py//py:defs.bzl", "py_venv", "py_venv_link")
 load("@npm//:defs.bzl", "npm_link_all_packages")
-load("@npm//:eslint/package_json.bzl", eslint_bin = "bin")
-load("@pypi//:requirements.bzl", "requirement")
-load("//tools/venv:venv.bzl", "py_venv")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
 
 package(default_visibility = ["//:__subpackages__"])
 
+buildifier_test()
+
+# Source-mutating developer command paired with package-local cached tests.
+format_multirun(
+    name = "format_cxx",
+    cc = "//tools/clang:clang_format",
+)
+
 exports_files([
+    "README.md",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
     "pyproject.toml",
+    "pyrightconfig.base.json",
+    "pyrightconfig.json",
+    "uv.lock",
 ])
 
-filegroup(
-    name = "pystubs",
-    srcs = glob(["stubs/**/*.pyi"]),
-)
+# Bazel's node_modules tree is used by actions. A source-tree `pnpm install`
+# remains optional and exists only for editor language servers.
+npm_link_all_packages(name = "node_modules")
 
-refresh_compile_commands(
-    name = "refresh_cc",
-)
-
+# One intentionally broad development environment for editors and REPL work.
+# Production binaries/tests each get a smaller target-specific venv.
 py_venv(
-    name = "venv",
-    venv_location = ".venv",
+    name = "ide_venv",
     deps = [
-        requirement("pandas"),
-        requirement("numpy"),
-        requirement("pydantic"),
-        requirement("ruff"),
-        requirement("pytest"),
-        # Add any additional requirements here
+        "//hello_bazel",
+        "@pypi//coverage",
+        "@pypi//numpy",
+        "@pypi//pydantic",
+        "@pypi//pytest",
     ],
 )
 
-# Create the root of the "virtual store" of npm dependencies under bazel-out.
-# This must be done in the package where the pnpm workspace is rooted.
-npm_link_all_packages(name = "node_modules")
+py_venv_link(
+    name = "venv",
+    link_name = ".bazel-venv",
+    venv = ":ide_venv",
+)
 
-eslint_bin.eslint_binary(name = "eslint")
+alias(
+    name = "refresh_compile_commands",
+    actual = "//tools/compile_commands:refresh",
+)
+
+alias(
+    name = "native_ide_artifacts",
+    actual = "//tools/ide:native_artifacts",
+)
+
+alias(
+    name = "wheel",
+    actual = "//release:wheel",
+)

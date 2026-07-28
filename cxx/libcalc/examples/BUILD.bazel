@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "clang_format_test", "clang_tidy_test")
+
+buildifier_test()
+
+clang_format_test()
+
+cc_binary(
+    name = "simple",
+    srcs = ["simple.cc"],
+    visibility = ["//visibility:public"],
+    deps = ["//cxx/libcalc"],
+)
+
+clang_tidy_test(
+    name = "clang_tidy",
+    srcs = [":simple"],
+)

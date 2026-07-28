@@ -1,0 +1,12 @@
+"""Shared C++ lint configuration."""
+
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+exports_files([
+    ".clang-format",
+    ".clang-tidy",
+])

@@ -1,9 +1,0 @@
-exports_files([
-    "link_artifacts.py",
-])
-
-py_binary(
-    name = "link_artifacts",
-    srcs = ["link_artifacts.py"],
-    visibility = ["//visibility:public"],
-)

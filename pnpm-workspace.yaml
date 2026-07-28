@@ -1,2 +1,10 @@
 packages:
-  - projects/js/*
+  - js/hello
+  - js/app
+
+hoist: false
+
+# Vite's platform binary is selected by esbuild's install script. Keeping the
+# allow-list explicit gives rules_js the same lifecycle-hook policy as pnpm.
+allowBuilds:
+  esbuild: true

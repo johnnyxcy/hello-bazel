@@ -1,0 +1,9 @@
+"""Repository-owned TypeScript validation helpers."""
+
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+exports_files(["defs.bzl"])
