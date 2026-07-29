@@ -31,6 +31,10 @@ jobs:
             clang_tools_root="$(brew --prefix llvm@18)"
           else
             clang_tools_root="/usr/lib/llvm-18"
+            if [[ ! -x "${clang_tools_root}/bin/clangd" ]]; then
+              sudo apt-get update
+              sudo apt-get install --no-install-recommends --yes clangd-18
+            fi
           fi
           echo "CLANG_TOOLS_ROOT=${clang_tools_root}" >> "${GITHUB_ENV}"
           "${clang_tools_root}/bin/clang++" --version

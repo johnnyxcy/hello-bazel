@@ -49,6 +49,11 @@ and frontend package data, and the wheel packages those final paths.
 
 ## Try it
 
+Use Bazelisk so `.bazelversion` selects the same official Bazel distribution
+as CI. Do not regenerate `MODULE.bazel.lock` with Homebrew's repackaged `bazel`
+formula: despite reporting the same version, it can produce a different module
+extension digest.
+
 Run the same graph CI runs:
 
 ```sh
