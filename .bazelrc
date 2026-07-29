@@ -1,43 +1,42 @@
-# This forces Bazel's C++ rules use platforms to select toolchains instead of the default
-
-import %workspace%/bazelrc/remote.bazelrc
+# Keep the committed configuration credential-free. Developers and CI may add
+# remote-cache credentials in bazelrc/user.bazelrc.
 try-import %workspace%/bazelrc/user.bazelrc
 
-# --crosstool_top, --compiler, etc.
-build --incompatible_enable_cc_toolchain_resolution
-
-# Dont enable Bazel's MODULE support
 common --enable_bzlmod
-
-# stdout colors
 common --color=yes
-
-# use platform config feature
 common --enable_platform_specific_config
+common --incompatible_default_to_explicit_init_py
 
-# Enable Windows symlink support
-startup --windows_enable_symlinks
+# The default graph exposes runtime and development dependencies. Release
+# targets deliberately select only runtime dependencies.
+common --@pypi//dep_group=dev
+common --@aspect_rules_py//py:python_version=3.13
+common:release --@pypi//dep_group=runtime
 
-# Enable runfiles support
-build --enable_runfiles
+# Stable, useful output for local development and CI.
+build --show_timestamps
+build --guard_against_concurrent_changes
+test --cache_test_results=yes
+test --test_output=errors
+test --test_summary=terse
 
-# Always use local mode for builds
-# see https://bazel.build/docs/user-manual#spawn-strategy
-build --spawn_strategy=local
+# CI may analyze //... on every change. The action and test caches decide what
+# actually executes; --keep_going reports independent failures in one pass.
+common:ci --lockfile_mode=error
+build:ci --keep_going
+test:ci --test_output=errors
+test:ci --test_tag_filters=-manual
 
-# MacOS
-build:macos --features=-libtool
+# Release artifacts remain reproducible and cacheable by default.
+build:release --compilation_mode=opt
+build:release --nostamp
+build:release --strip=always
 
-# cxx debug build
-build:debug --compilation_mode=dbg --copt="-g" --strip="never"
-build:debug --features=oso_prefix_is_pwd
+# Useful one-off developer configurations.
+build:debug --compilation_mode=dbg
+build:debug --strip=never
+build:debug --copt=-g
 
-# gtest
-test --test_output=errors --action_env="GTEST_COLOR=1"
-
-# Typescript
-
-# passes an argument `--skipLibCheck` to _every_ spawn of the TypeScript compiler, tsc
-common --@aspect_rules_ts//ts:skipLibCheck=always
+# TypeScript compilation and validation honor each checked-in tsconfig.
 common --@aspect_rules_ts//ts:default_to_tsc_transpiler
-
+common --@aspect_rules_ts//ts:skipLibCheck=honor_tsconfig

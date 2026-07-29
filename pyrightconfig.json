@@ -1,0 +1,14 @@
+{
+  "extends": "./pyrightconfig.base.json",
+  "include": [
+    "hello_bazel"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    ".bazel-venv",
+    "bazel-*",
+    "node_modules"
+  ],
+  "venvPath": ".bazel-venv/_main",
+  "venv": ".ide_venv"
+}

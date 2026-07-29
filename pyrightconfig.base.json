@@ -1,0 +1,11 @@
+{
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "strict",
+  "stubPath": "stubs",
+  "reportImportCycles": "error",
+  "reportImplicitOverride": "error",
+  "reportMissingModuleSource": "none",
+  "reportMissingSuperCall": "error",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportUnusedCallResult": "error"
+}

@@ -1,0 +1,71 @@
+load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//js/hello:vitest/package_json.bzl", vitest_bin = "bin")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/typescript:defs.bzl", "ts_typecheck")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+npm_link_all_packages(name = "node_modules")
+
+filegroup(
+    name = "src",
+    srcs = [
+        "src/index.ts",
+        "src/say.ts",
+    ],
+)
+
+filegroup(
+    name = "test_src",
+    srcs = ["src/sayhi.test.ts"],
+)
+
+# The pnpm lock translator links first-party workspace dependencies through a
+# conventional `pkg` target. This tree is consumed directly by downstream
+# Bazel actions; it is not an independently published npm artifact.
+npm_package(
+    name = "pkg",
+    srcs = [
+        "package.json",
+        ":lib",
+    ],
+)
+
+# `ts_project` owns output-producing library compilation.
+ts_project(
+    name = "lib",
+    srcs = [":src"],
+    declaration = True,
+    extends = "tsconfig.json",
+    tsconfig = "tsconfig.build.json",
+)
+
+# Validation covers both production and test sources without compiler outputs.
+ts_typecheck(
+    name = "typecheck",
+    srcs = [
+        ":src",
+        ":test_src",
+    ],
+    tsconfig = "tsconfig.json",
+    deps = [
+        ":node_modules/vitest",
+        "//:node_modules/@types/node",
+    ],
+)
+
+vitest_bin.vitest_test(
+    name = "test",
+    args = ["run"],
+    chdir = package_name(),
+    data = [
+        "tsconfig.json",
+        ":node_modules/vitest",
+        ":src",
+        ":test_src",
+    ],
+)

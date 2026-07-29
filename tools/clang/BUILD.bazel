@@ -1,0 +1,32 @@
+"""Declared executables for the host image's Clang analysis tools."""
+
+load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+native_binary(
+    name = "clang_driver",
+    src = "@local_clang_tools//:clang++",
+    out = "clang++",
+)
+
+native_binary(
+    name = "clang_format",
+    src = "@local_clang_tools//:clang-format",
+    out = "clang-format",
+)
+
+native_binary(
+    name = "clang_tidy",
+    src = "@local_clang_tools//:clang-tidy",
+    out = "clang-tidy",
+)
+
+native_binary(
+    name = "clangd",
+    src = "@local_clang_tools//:clangd",
+    out = "clangd",
+)

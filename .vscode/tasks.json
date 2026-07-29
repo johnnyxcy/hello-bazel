@@ -1,33 +1,61 @@
 {
   "version": "2.0.0",
   "tasks": [
-    // {
-    //   "label": "[Bazel]build:debug",
-    //   "type": "shell",
-    //   "command": "bazel",
-    //   "args": ["build", "--config", "debug", "${input:pickBazelBuildTarget}"],
-    //   "detail": "bazel build with '--config debug' flag",
-    // "problemMatcher": {
-    //   "pattern": {
-    //     "regexp": "^(INFO|WARNING|ERROR):\\s+(.*)$",
-    //     "severity": 1,
-    //     "message": 2
-    //   }
-    // }
-    // }
     {
-      "label": "Bazel Build App Dev",
+      "label": "Bazel: test all",
       "type": "process",
       "command": "bazel",
-      "args": ["build", "//projects/js/app:dev", "--config", "debug"],
-      "problemMatcher": {
-        "pattern": {
-          "regexp": "^(INFO|WARNING|ERROR):\\s+(.*)$",
-          "severity": 1,
-          "message": 2
-        }
-      }
+      "args": ["test", "//...", "--test_output=errors"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bazel: materialize Python IDE venv",
+      "type": "process",
+      "command": "bazel",
+      "args": ["run", "//:venv"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bazel: materialize native IDE artifacts",
+      "type": "process",
+      "command": "bazel",
+      "args": ["run", "//:native_ide_artifacts"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bazel: prepare Python IDE",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Bazel: materialize Python IDE venv",
+        "Bazel: materialize native IDE artifacts"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bazel: refresh compile_commands.json",
+      "type": "process",
+      "command": "bazel",
+      "args": ["run", "//:refresh_compile_commands"],
+      "problemMatcher": []
+    },
+    {
+      "label": "IDE only: materialize node_modules",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["install", "--frozen-lockfile"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bazel: run Vite dev server",
+      "type": "process",
+      "command": "bazel",
+      "args": ["run", "//js/app:dev"],
+      "isBackground": true,
+      "problemMatcher": []
     }
-  ],
-  "inputs": []
+  ]
 }

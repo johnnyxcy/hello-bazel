@@ -1,0 +1,44 @@
+"""Developer-only projections of generated Bazel artifacts."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load("//tools/lint:linters.bzl", "pyright_test", "ruff_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+py_library(
+    name = "materialize_lib",
+    srcs = ["materialize.py"],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+py_binary(
+    name = "native_artifacts",
+    srcs = ["materialize.py"],
+    args = [
+        "--destination",
+        "hello_bazel/_libcxx",
+        "--source",
+        "hello_bazel/$(rootpath //hello_bazel:_libcxx/_libcalc)",
+        "--source",
+        "hello_bazel/$(rootpath //hello_bazel:_libcxx/_libcalc.pyi)",
+    ],
+    data = [
+        "//hello_bazel:_libcxx/_libcalc",
+        "//hello_bazel:_libcxx/_libcalc.pyi",
+    ],
+    main = "materialize.py",
+    deps = ["@rules_python//python/runfiles"],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [":materialize_lib"],
+)
+
+pyright_test(
+    name = "pyright",
+    srcs = [":materialize_lib"],
+)

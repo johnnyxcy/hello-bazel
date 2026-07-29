@@ -1,0 +1,49 @@
+"""Hermetic lint tool entry points."""
+
+load("@aspect_rules_py//py:defs.bzl", "py_binary", "py_library")
+load("@npm//:pyright/package_json.bzl", pyright_bin = "bin")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//tools/buildifier:defs.bzl", "buildifier_test")
+load(":linters.bzl", "pyright_test", "ruff_test")
+
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
+
+exports_files([
+    "linters.bzl",
+    "pyright.sh",
+    "pyright.bzl",
+])
+
+pyright_bin.pyright_binary(
+    name = "pyright_bin",
+)
+
+py_library(
+    name = "pyright_overlay_lib",
+    srcs = ["pyright_overlay.py"],
+)
+
+py_binary(
+    name = "pyright_overlay",
+    srcs = ["pyright_overlay.py"],
+    main = "pyright_overlay.py",
+)
+
+sh_binary(
+    name = "pyright",
+    srcs = ["pyright.sh"],
+    args = ["$(execpath :pyright_bin)"],
+    data = [":pyright_bin"],
+)
+
+ruff_test(
+    name = "ruff",
+    srcs = [":pyright_overlay_lib"],
+)
+
+pyright_test(
+    name = "pyright_check_test",
+    srcs = [":pyright_overlay_lib"],
+)

@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  bazel:
+    name: Bazel (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - macos-15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Select host Clang analysis tools
+        shell: bash
+        run: |
+          if [[ "${RUNNER_OS}" == "macOS" ]]; then
+            clang_tools_root="$(brew --prefix llvm@18)"
+          else
+            clang_tools_root="/usr/lib/llvm-18"
+            if [[ ! -x "${clang_tools_root}/bin/clangd" ]]; then
+              sudo apt-get update
+              sudo apt-get install --no-install-recommends --yes clangd-18
+            fi
+          fi
+          echo "CLANG_TOOLS_ROOT=${clang_tools_root}" >> "${GITHUB_ENV}"
+          "${clang_tools_root}/bin/clang++" --version
+          "${clang_tools_root}/bin/clang-format" --version
+          "${clang_tools_root}/bin/clang-tidy" --version
+          "${clang_tools_root}/bin/clangd" --version
+
+      - name: Fingerprint host C++ compiler
+        id: compiler
+        shell: bash
+        run: |
+          compiler_key="$(
+            c++ --version |
+              shasum -a 256 |
+              cut -c1-16
+          )"
+          echo "compiler_key=${compiler_key}" >> "${GITHUB_OUTPUT}"
+
+      - name: Configure Bazel and persistent caches
+        uses: bazel-contrib/setup-bazel@0.19.0
+        with:
+          bazelisk-cache: true
+          cache-save: ${{ github.event_name != 'pull_request' }}
+          disk-cache: ${{ github.workflow }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.compiler.outputs.compiler_key }}
+          repository-cache: true
+
+      - name: Test the complete graph
+        env:
+          BAZEL_REMOTE_CACHE: ${{ vars.BAZEL_REMOTE_CACHE }}
+          BAZEL_REMOTE_HEADER: ${{ secrets.BAZEL_REMOTE_HEADER }}
+          MAS_CXX_TOOLCHAIN_FINGERPRINT: ${{ steps.compiler.outputs.compiler_key }}
+        shell: bash
+        run: |
+          bazel_flags=(
+            --action_env=MAS_CXX_TOOLCHAIN_FINGERPRINT="${MAS_CXX_TOOLCHAIN_FINGERPRINT}"
+            --repo_env=CLANG_TOOLS_ROOT="${CLANG_TOOLS_ROOT}"
+          )
+          remote_flags=()
+          if [[ -n "${BAZEL_REMOTE_CACHE}" ]]; then
+            remote_flags+=(--remote_cache="${BAZEL_REMOTE_CACHE}")
+            remote_flags+=(--remote_download_minimal)
+          fi
+          if [[ -n "${BAZEL_REMOTE_HEADER}" ]]; then
+            remote_flags+=(--remote_header="${BAZEL_REMOTE_HEADER}")
+          fi
+
+          bazel test --config=ci "${bazel_flags[@]}" "${remote_flags[@]}" //...
+          bazel build --config=ci --config=release "${bazel_flags[@]}" "${remote_flags[@]}" //release:wheel

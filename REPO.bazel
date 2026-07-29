@@ -1,0 +1,7 @@
+"""Workspace-local Bazel directory exclusions."""
+
+ignore_directories([
+    "**/node_modules",
+    ".bazel-venv",
+    ".venv",
+])

@@ -1,16 +1,15 @@
 load("@buildifier_prebuilt//:rules.bzl", "buildifier")
+load(":defs.bzl", "buildifier_test")
 
-buildifier(
-    name = "check",
-    exclude_patterns = [
-        "./.git/*",
-    ],
-    lint_mode = "warn",
-    mode = "diff",
-)
+package(default_visibility = ["//visibility:public"])
+
+buildifier_test()
 
 buildifier(
     name = "buildifier",
+    exclude_patterns = [
+        "./.git/*",
+    ],
     lint_mode = "fix",
     mode = "fix",
 )

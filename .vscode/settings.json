@@ -1,89 +1,37 @@
 {
   "[cpp]": {
-    "editor.rulers": [80]
+    "editor.rulers": [100]
   },
   "[python]": {
-    "editor.rulers": [80]
+    "editor.rulers": [100]
   },
   "[typescript]": {
-    "editor.rulers": [80]
+    "editor.rulers": [100]
   },
-  "[typescriptreact]": {
-    "editor.rulers": [80]
-  },
+  "bazel.lsp.enabled": true,
+  "clangd.path": ".bazel-ide/clangd",
+  "clangd.arguments": [
+    "--enable-config",
+    "--clang-tidy",
+    "--background-index",
+    "--compile-commands-dir=${workspaceFolder}",
+    "--header-insertion=never"
+  ],
   "files.associations": {
     ".bazelrc": "dotenv",
-    ".bazelignore": "ignore"
+    "BUILD.bazel": "starlark",
+    "MODULE.bazel": "starlark"
   },
-  // Disable the following to not use debug configs
-  "bazel.commandLine.commandArgs": ["--config", "debug"],
-  "bazel.lsp.enabled": true,
-  "clangd.arguments": [
-    "--query-driver=**",
-    // 支持读取 .clangd 文件
-    "--enable-config",
-    // clang-tidy
-    "--clang-tidy",
-    // 同时开启的任务数量
-    "-j=12",
-    // 在后台自动分析文件（基于complie_commands)
-    "--background-index",
-    // 生成至根节点的 .clangd 目录
-    "--compile-commands-dir=${workspaceFolder}",
-    // 不要默认自动导入头文件
-    "--header-insertion=never",
-    // Prepend a circular dot or space before the completion label
-    "--header-insertion-decorators",
-    // 更详细的补全内容
-    "--completion-style=detailed"
-  ],
   "files.exclude": {
     "**/.DS_Store": true,
-    "**/.git": true,
-    "**/.hg": true,
-    "**/.svn": true,
-    "**/CVS": true,
-    "**/Thumbs.db": true,
-    // exclude bazel build directory except bin
-    // "bazel-[^b]*": true,
-    // "bazel-b[^i]*": true,
-    // "bazel-bi[^n]*": true,
-    // "external": true,
-    // exclude python venv
-    // ".venv": true,
-    // exclude clangd cache
-    ".cache": true,
-    ".ruff_cache": true
-    // "**/node_modules": true
+    "**/.mypy_cache": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "bazel-bin": true,
+    "bazel-out": true,
+    "bazel-testlogs": true
   },
-  "lldb.verboseLogging": true,
-  "ruff.lint.enable": true,
-  "ruff.organizeImports": true,
-  "ruff.path": ["external/pypi_ruff/bin/ruff", "ruff"],
-  "ruff.trace.server": "verbose",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.bazel-venv/_main/.ide_venv/bin/python",
   "python.terminal.activateEnvironment": true,
-  "testMate.cpp.debug.configTemplate": {
-    "args": "${argsArray}",
-    "cwd": "${cwd}",
-    "env": "${envObj}",
-    "initCommands": [],
-    "program": "${exec}",
-    "request": "launch",
-    "sourceMap": {
-      ".": "${workspaceFolder}"
-    },
-    "terminal": "integrated",
-    "type": "lldb"
-  },
-  "testMate.cpp.log.logpanel": true,
-  "testMate.cpp.test.advancedExecutables": [
-    {
-      "cwd": "${workspaceFolder}",
-      "description": "Bazel C++ Test Targets",
-      "pattern": "bazel-bin/**/_main/projects/cxx/**/*test*",
-      "runTask": {
-        "before": ["[Bazel]build:debug"]
-      }
-    }
-  ]
+  "typescript.tsdk": "node_modules/typescript/lib"
 }
